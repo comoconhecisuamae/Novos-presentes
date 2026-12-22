@@ -2,6 +2,8 @@
 // Criador de presentes: junta flor, mensagem, música e fotos num link para presente.html.
 import { MODELOS } from './modelos.js';
 import { pronto, enviar, urlDe, LIMITES, ErroEnvio } from './armazenamento.js';
+import { encodeDesign } from './flowers/gift.js';
+import { DEFAULTS } from './flowers/schema.js';
 
 const $ = (id) => document.getElementById(id);
 const CATEGORIAS = [['irmao', 'Irmão(ã)'], ['amigo', 'Amigo(a)'], ['familia', 'Família'], ['namorado', 'Namorado(a)'], ['amor', 'Amor'], ['outro', 'Outro']];
@@ -64,23 +66,69 @@ for (const m of MODELOS) {
   b.type = 'button'; b.className = 'modelo'; b.setAttribute('role', 'radio'); b.dataset.id = m.id;
   const img = Object.assign(document.createElement('img'), { src: `assets/modelos/${m.id}.jpg`, alt: '', loading: 'lazy', width: 360, height: 372 });
   b.append(img, Object.assign(document.createElement('span'), { textContent: m.nome }));
-  b.addEventListener('click', () => { st.modelo = m.id; $('minha').open = false; marcarModelos(); });
+  // Escolher um modelo descarta a flor personalizada anterior.
+  b.addEventListener('click', () => { st.modelo = m.id; st.codigoProprio = ''; dizer($('editorStatus'), ''); marcarModelos(); });
   modelosEl.append(b);
 }
 function marcarModelos() {
-  const proprio = !!st.codigoProprio && $('minha').open;
-  for (const b of modelosEl.children) b.setAttribute('aria-checked', String(!proprio && b.dataset.id === st.modelo));
+  for (const b of modelosEl.children) b.setAttribute('aria-checked', String(!st.codigoProprio && b.dataset.id === st.modelo));
 }
 marcarModelos();
-$('minha').addEventListener('toggle', () => { if ($('minha').open) $('meuCodigo').focus(); marcarModelos(); });
-$('meuCodigo').addEventListener('input', () => {
-  const v = $('meuCodigo').value.trim();
-  const code = (v.match(/[#&](?:g|d)=([bzj][A-Za-z0-9_-]+)/) || v.match(/#([bzj][A-Za-z0-9_-]+)/) || (CODE_RE.test(v) ? [0, v] : []))[1] || '';
-  st.codigoProprio = code;
-  dizer($('meuStatus'), !v ? '' : code ? 'Flor reconhecida. Ela será usada no presente.' : 'Não reconheci esse link. Cole o link inteiro que o editor copiou.', !v ? '' : code ? 'ok' : 'bad');
-  marcarModelos();
+const codigoDaFlor = () => st.codigoProprio || MODELOS.find((m) => m.id === st.modelo)?.codigo || MODELOS[0].codigo;
+
+// Editor de flores dentro desta página: o mesmo editor do Halation, num quadro.
+// Ele guarda o desenho no navegador a cada mudança; ao confirmar, lemos esse
+// desenho e o transformamos no código que vai no link. O motor não é alterado.
+const SAVE_KEY = 'halation.flowers.design';
+const editor = $('editor'), quadro = $('editorFrame');
+let abriuDe = null;
+
+function esconderNoQuadro() {
+  // Some o que não faz sentido aqui: voltar aos fundos animados, enviar e baixar.
+  try {
+    const d = quadro.contentDocument;
+    if (!d || d.getElementById('criar-estilo')) return;
+    const s = d.createElement('style'); s.id = 'criar-estilo';
+    s.textContent = '#mode-backgrounds, .mode-switch, #btn-send, #btn-download { display: none !important; }';
+    d.head.append(s);
+  } catch { /* mesma origem é o esperado; se falhar, o editor funciona igual */ }
+}
+quadro.addEventListener('load', () => { esconderNoQuadro(); setTimeout(esconderNoQuadro, 600); });
+
+function abrirEditor() {
+  abriuDe = document.activeElement;
+  dizer($('editorErro'), '');
+  // Começa pela flor escolhida: grava o desenho dela como ponto de partida.
+  quadro.src = `flowers.html#d=${st.codigoProprio || MODELOS.find((m) => m.id === st.modelo)?.codigo || MODELOS[0].codigo}`;
+  if (typeof editor.showModal === 'function') editor.showModal(); else editor.setAttribute('open', '');
+}
+function fecharEditor() {
+  if (editor.open) editor.close();
+  quadro.src = 'about:blank';
+  abriuDe?.focus?.();
+}
+$('abrirEditor').addEventListener('click', abrirEditor);
+$('editorCancelar').addEventListener('click', fecharEditor);
+editor.addEventListener('cancel', (e) => { e.preventDefault(); fecharEditor(); });
+
+$('editorUsar').addEventListener('click', async () => {
+  const erro = $('editorErro');
+  try {
+    // O editor grava com um pequeno atraso: peça para salvar já, se der.
+    try { quadro.contentWindow.dispatchEvent(new Event('pagehide')); } catch {}
+    const bruto = localStorage.getItem(SAVE_KEY);
+    const salvo = bruto && JSON.parse(bruto);
+    if (!salvo?.design) throw new Error('Mude alguma coisa na flor antes de usar.');
+    const codigo = await encodeDesign(salvo.design, DEFAULTS);
+    if (!CODE_RE.test(codigo)) throw new Error('Não consegui ler a flor.');
+    st.codigoProprio = codigo;
+    marcarModelos();
+    dizer($('editorStatus'), 'Flor personalizada pronta. Ela será usada no presente.', 'ok');
+    fecharEditor();
+  } catch (err) {
+    dizer(erro, err?.message || 'Não consegui pegar a flor. Tente de novo.', 'bad');
+  }
 });
-const codigoDaFlor = () => (($('minha').open && st.codigoProprio) ? st.codigoProprio : MODELOS.find((m) => m.id === st.modelo)?.codigo) || MODELOS[0].codigo;
 
 // ── 3. mensagem ──────────────────────────────────────────────────────────────
 const contar = () => { $('contador').textContent = `${$('texto').value.length}/600`; };
@@ -169,7 +217,6 @@ function conferir() {
   const erro = $('erroGerar');
   if (st.enviando) { dizer(erro, 'Espere os envios terminarem.', 'bad'); return false; }
   if ($('yt').value.trim() && !ytId($('yt').value)) { dizer(erro, 'O link do YouTube não foi reconhecido. Corrija ou apague o campo.', 'bad'); $('yt').focus(); return false; }
-  if ($('minha').open && $('meuCodigo').value.trim() && !st.codigoProprio) { dizer(erro, 'O link da sua flor não foi reconhecido.', 'bad'); $('meuCodigo').focus(); return false; }
   dizer(erro, '');
   return true;
 }

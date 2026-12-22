@@ -42,18 +42,23 @@
 
     <section class="passo" aria-labelledby="h2">
       <h2 id="h2"><span class="n">2</span>A flor</h2>
-      <p class="dica">Os modelos vêm do Halation Flowers. Quer desenhar a sua? Use o editor e cole o link aqui embaixo.</p>
+      <p class="dica">Escolha um modelo. Quer mudar cores, fundo ou o tipo de flor? Toque em Personalizar, tudo aqui mesmo.</p>
       <div class="modelos" id="modelos" role="radiogroup" aria-label="Modelos de flor"></div>
-      <details class="minha" id="minha">
-        <summary>Usar uma flor que eu desenhei</summary>
-        <ol class="como">
-          <li><a href="flowers.html" target="_blank" rel="noopener">Abra o editor de flores</a> e desenhe a sua.</li>
-          <li>Clique em <b>Send</b> e depois em <b>Copy link</b>.</li>
-          <li>Cole o link aqui:</li>
-        </ol>
-        <input id="meuCodigo" type="text" autocomplete="off" spellcheck="false" placeholder="https://…/f/#b…" aria-describedby="meuStatus" />
-        <p class="status" id="meuStatus" aria-live="polite"></p>
-      </details>
+      <div class="personalizar" id="personalizar">
+        <button class="btn primario" id="abrirEditor" type="button" aria-haspopup="dialog">Personalizar esta flor</button>
+        <p class="status" id="editorStatus" aria-live="polite"></p>
+      </div>
+      <dialog class="editor" id="editor" aria-label="Editor de flores">
+        <div class="editor-barra">
+          <p class="editor-titulo">Desenhe a sua flor</p>
+          <div class="editor-acoes">
+            <button class="btn" id="editorCancelar" type="button">Cancelar</button>
+            <button class="btn primario" id="editorUsar" type="button">Usar esta flor</button>
+          </div>
+        </div>
+        <p class="status editor-erro" id="editorErro" aria-live="polite"></p>
+        <iframe class="editor-frame" id="editorFrame" title="Editor de flores" allow="fullscreen"></iframe>
+      </dialog>
     </section>
 
     <section class="passo" aria-labelledby="h3">
