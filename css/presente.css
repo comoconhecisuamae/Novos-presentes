@@ -1,0 +1,112 @@
+/* Página de presente: um tema vinho por cima do Halation Flowers, sem tocar no motor. */
+:root {
+  --vinho: #120409;
+  --vinho-2: #2a0a14;
+  --vinho-3: #4a1426;
+  --rosa: #e8a3b4;
+  --creme: #f7ece4;
+  --creme-2: rgba(247, 236, 228, .78);
+  --creme-3: rgba(247, 236, 228, .5);
+  --ouro: #e9c58f;
+  --m: 16px;
+  --serif: 'Iowan Old Style', 'Palatino Linotype', Palatino, 'Book Antiqua', Georgia, serif;
+  --sans: ui-sans-serif, system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+  color-scheme: dark;
+}
+* { box-sizing: border-box; }
+html, body { height: 100%; margin: 0; }
+body { background: var(--vinho); color: var(--creme); font: 16px/1.5 var(--sans); overflow: hidden; -webkit-font-smoothing: antialiased; }
+button { font: inherit; color: inherit; border: 0; background: none; padding: 0; cursor: pointer; }
+[hidden] { display: none !important; }
+:focus-visible { outline: 2px solid var(--ouro); outline-offset: 3px; }
+
+.palco { position: fixed; inset: 0; background: radial-gradient(90% 70% at 50% 35%, var(--vinho-3) 0%, var(--vinho-2) 45%, var(--vinho) 100%); }
+.palco iframe { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; background: transparent; opacity: 0; transition: opacity 1.4s ease; }
+.palco.aberto iframe { opacity: 1; }
+
+/* ── convite ─────────────────────────────────────────────────────────────── */
+.convite {
+  position: fixed; inset: 0; z-index: 20; display: grid; place-content: center; justify-items: center; gap: 22px;
+  padding: max(24px, env(safe-area-inset-top)) max(24px, env(safe-area-inset-right)) max(24px, env(safe-area-inset-bottom)) max(24px, env(safe-area-inset-left));
+  text-align: center;
+  background: radial-gradient(80% 60% at 50% 40%, #3a0f1e 0%, var(--vinho) 70%);
+  transition: opacity 1.2s ease, visibility 0s linear 1.2s;
+}
+.convite.some { opacity: 0; visibility: hidden; pointer-events: none; }
+.convite .para { margin: 0; font: 600 12px/1 var(--sans); letter-spacing: .28em; text-transform: uppercase; color: var(--rosa); }
+.convite h1 { margin: 0; max-width: 18ch; font: 400 clamp(38px, 9vw, 76px)/1.04 var(--serif); letter-spacing: -.01em; text-wrap: balance; }
+.convite h1 em { font-style: italic; color: var(--ouro); }
+.botao {
+  display: inline-flex; align-items: center; gap: 10px; height: 52px; padding: 0 30px; border-radius: 26px;
+  background: var(--creme); color: var(--vinho); font: 600 16px var(--sans); letter-spacing: .01em;
+  box-shadow: 0 10px 40px -10px rgba(232, 163, 180, .55); transition: transform .15s, box-shadow .15s;
+}
+.botao:hover { transform: translateY(-1px); box-shadow: 0 14px 44px -8px rgba(232, 163, 180, .7); }
+.botao:active { transform: translateY(1px); }
+.botao:disabled { opacity: .7; cursor: default; }
+.carregando { margin: 0; min-height: 1.4em; font-size: 13px; color: var(--creme-3); }
+.petalas { position: absolute; inset: 0; overflow: hidden; pointer-events: none; }
+.petalas i { position: absolute; top: -10%; width: 10px; height: 14px; border-radius: 80% 0 80% 0; background: linear-gradient(135deg, #b8244a, #6e0f2a); opacity: .55; animation: cai linear infinite; }
+@keyframes cai { to { transform: translate3d(var(--dx), 120vh, 0) rotate(var(--rot)); } }
+
+/* ── camada do presente ──────────────────────────────────────────────────── */
+.camada { position: fixed; inset: 0; z-index: 10; pointer-events: none; opacity: 0; transition: opacity 1.2s ease .6s; }
+.camada.vivo { opacity: 1; }
+.camada > * { pointer-events: auto; }
+
+.polaroids { position: absolute; top: 0; bottom: 0; left: max(var(--m), env(safe-area-inset-left)); width: min(210px, 20vw); display: flex; flex-direction: column; justify-content: safe center; overflow-y: auto; scrollbar-width: none; gap: 22px; pointer-events: none; }
+.polaroid {
+  --giro: 0deg; pointer-events: auto; position: relative; padding: 9px 9px 30px; background: #f7efe6; border-radius: 3px;
+  box-shadow: 0 18px 40px -12px rgba(0, 0, 0, .7), 0 2px 0 rgba(255, 255, 255, .5) inset;
+  transform: rotate(var(--giro)) translateX(-30px); opacity: 0; transition: transform .9s cubic-bezier(.2, .8, .2, 1), opacity .9s ease;
+  transition-delay: calc(var(--i) * .22s + 1.8s);
+}
+.camada.vivo .polaroid { transform: rotate(var(--giro)); opacity: 1; }
+.polaroid:nth-child(even) { margin-left: 28px; }
+.polaroid:hover { transform: rotate(0deg) scale(1.04); transition-delay: 0s; z-index: 2; }
+.polaroid img { display: block; width: 100%; aspect-ratio: 1; object-fit: cover; background: #d9cbbf; }
+
+.texto {
+  position: absolute; right: max(var(--m), env(safe-area-inset-right)); top: 50%; translate: 0 -50%;
+  width: min(340px, 27vw); max-height: 76dvh; display: flex; flex-direction: column; overflow: hidden; padding: 26px 26px 22px; border-radius: 22px;
+  background: rgba(18, 4, 9, .55); backdrop-filter: blur(18px) saturate(140%); -webkit-backdrop-filter: blur(18px) saturate(140%);
+  box-shadow: inset 0 0 0 1px rgba(247, 236, 228, .12), 0 24px 60px -18px rgba(0, 0, 0, .7);
+  opacity: 0; transform: translateY(14px); transition: opacity 1.2s ease 3.2s, transform 1.2s ease 3.2s;
+}
+.camada.vivo .texto { opacity: 1; transform: none; }
+.texto .eyebrow { margin: 0 0 6px; font: 600 11px/1 var(--sans); letter-spacing: .24em; text-transform: uppercase; color: var(--rosa); }
+.texto h2 { margin: 0 0 14px; font: 400 30px/1.1 var(--serif); }
+.texto h2 em { font-style: italic; color: var(--ouro); }
+.texto .corpo { min-height: 0; overflow: auto; overscroll-behavior: contain; scrollbar-width: thin; }
+.texto .corpo p { margin: 0 0 .9em; font: 400 18px/1.55 var(--serif); color: var(--creme-2); overflow-wrap: anywhere; text-wrap: pretty; }
+.texto .assina { margin: 14px 0 0; font: italic 400 19px var(--serif); color: var(--ouro); }
+.acoes { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 18px; }
+.pilula { display: inline-flex; align-items: center; gap: 8px; height: 40px; padding: 0 16px; border-radius: 20px; background: rgba(247, 236, 228, .1); box-shadow: inset 0 0 0 1px rgba(247, 236, 228, .16); font-size: 14px; font-weight: 600; transition: background .15s; }
+.pilula:hover { background: rgba(247, 236, 228, .18); }
+.pilula.tocando { background: var(--creme); color: var(--vinho); box-shadow: none; }
+.pilula svg { width: 16px; height: 16px; }
+.yt { position: absolute; left: 50%; bottom: max(var(--m), env(safe-area-inset-bottom)); translate: -50% 0; width: min(320px, calc(100% - 2 * var(--m))); aspect-ratio: 16 / 9; border-radius: 14px; overflow: hidden; box-shadow: 0 18px 50px -10px rgba(0, 0, 0, .8); background: #000; }
+.yt iframe { width: 100%; height: 100%; border: 0; display: block; }
+
+/* ── foto em tela cheia ──────────────────────────────────────────────────── */
+.zoom { position: fixed; inset: 0; z-index: 40; display: grid; place-items: center; padding: 20px; background: rgba(10, 2, 5, .88); backdrop-filter: blur(6px); }
+.zoom img { max-width: min(92vw, 900px); max-height: 86dvh; border: 10px solid #f7efe6; border-bottom-width: 36px; border-radius: 3px; box-shadow: 0 30px 80px rgba(0, 0, 0, .8); }
+.zoom button { position: absolute; top: max(16px, env(safe-area-inset-top)); right: max(16px, env(safe-area-inset-right)); width: 44px; height: 44px; border-radius: 22px; background: rgba(247, 236, 228, .14); font-size: 22px; line-height: 1; }
+
+/* ── celular ─────────────────────────────────────────────────────────────── */
+@media (max-width: 900px) {
+  .polaroids { inset: max(12px, env(safe-area-inset-top)) 0 auto 0; left: 0; width: auto; height: auto; flex-direction: row; justify-content: flex-start; gap: 12px; padding: 4px max(var(--m), env(safe-area-inset-right)) 14px max(var(--m), env(safe-area-inset-left)); overflow-x: auto; scroll-snap-type: x mandatory; pointer-events: auto; scrollbar-width: none; }
+  .polaroids::-webkit-scrollbar { display: none; }
+  .polaroid { flex: 0 0 92px; padding: 6px 6px 20px; scroll-snap-align: start; transform: rotate(var(--giro)) translateY(-20px); }
+  .polaroid:nth-child(even) { margin-left: 0; }
+  .texto { left: max(var(--m), env(safe-area-inset-left)); right: max(var(--m), env(safe-area-inset-right)); top: auto; bottom: max(var(--m), env(safe-area-inset-bottom)); translate: none; width: auto; max-height: 36dvh; padding: 16px 18px 14px; }
+  .texto .eyebrow { display: none; }
+  .texto h2 { font-size: 22px; margin-bottom: 6px; }
+  .texto .corpo p { font-size: 15px; line-height: 1.5; }
+  .acoes { margin-top: 12px; }
+  .yt { bottom: auto; top: max(120px, env(safe-area-inset-top)); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .petalas { display: none; }
+  .polaroid, .texto, .camada, .palco iframe, .convite { transition-duration: .01s; transition-delay: 0s !important; }
+}

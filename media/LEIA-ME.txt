@@ -1,0 +1,4 @@
+Coloque aqui as fotos (JPG, PNG, WebP) e o MP3 do presente.
+Depois escreva os nomes em presente.config.js, por exemplo:
+  fotos: ['media/mae1.jpg', 'media/mae2.jpg'],
+  mp3: 'media/musica.mp3',

@@ -1,0 +1,44 @@
+<!doctype html>
+<!-- SPDX-License-Identifier: AGPL-3.0-only -->
+<!-- Página de presente: usa o Halation Flowers (js/flowers/*) como está, dentro de um iframe. -->
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <title>Trouxe flores para você</title>
+  <meta name="description" content="Uma surpresa em forma de flor, música e palavras para quem você ama." />
+  <meta name="theme-color" content="#120409" />
+  <meta name="robots" content="noindex" />
+  <meta property="og:title" content="Trouxe flores para você" />
+  <meta property="og:description" content="Uma surpresa em forma de flor, música e palavras. Abra para ver a flor florescer." />
+  <meta property="og:image" content="assets/flowers-preview.jpg" />
+  <link rel="icon" href="assets/icon.svg" type="image/svg+xml" />
+  <link rel="stylesheet" href="css/presente.css" />
+</head>
+<body>
+  <div class="palco" id="palco"></div>
+
+  <div class="camada" id="camada">
+    <div class="polaroids" id="polaroids" aria-label="Fotos"></div>
+    <section class="texto" id="texto" aria-label="Mensagem">
+      <p class="eyebrow" id="eyebrow"></p>
+      <h2 id="titulo"></h2>
+      <div class="corpo" id="corpo"></div>
+      <p class="assina" id="assina"></p>
+      <div class="acoes" id="acoes"></div>
+    </section>
+    <div class="yt" id="yt" hidden></div>
+  </div>
+
+  <main class="convite" id="convite">
+    <div class="petalas" id="petalas" aria-hidden="true"></div>
+    <p class="para" id="cvPara"></p>
+    <h1 id="cvTitulo"></h1>
+    <button class="botao" id="abrir" type="button"></button>
+    <p class="carregando" id="status" aria-live="polite"></p>
+  </main>
+
+  <noscript><p style="position:fixed;inset:auto 0 40% 0;text-align:center;z-index:50">Este presente precisa de JavaScript e WebGL 2 para abrir.</p></noscript>
+  <script type="module" src="js/presente.js"></script>
+</body>
+</html>
