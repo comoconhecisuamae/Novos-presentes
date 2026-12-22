@@ -78,7 +78,7 @@ button { font: inherit; color: inherit; border: 0; background: none; padding: 0;
 .texto h2 { margin: 0 0 14px; font: 400 30px/1.1 var(--serif); }
 .texto h2 em { font-style: italic; color: var(--ouro); }
 .texto .corpo { min-height: 0; overflow: auto; overscroll-behavior: contain; scrollbar-width: thin; }
-.texto .corpo p { margin: 0 0 .9em; font: 400 18px/1.55 var(--serif); color: var(--creme-2); overflow-wrap: anywhere; text-wrap: pretty; }
+.texto .corpo p { white-space: pre-line; margin: 0 0 .9em; font: 400 18px/1.55 var(--serif); color: var(--creme-2); overflow-wrap: anywhere; text-wrap: pretty; }
 .texto .assina { margin: 14px 0 0; font: italic 400 19px var(--serif); color: var(--ouro); }
 .acoes { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 18px; }
 .pilula { display: inline-flex; align-items: center; gap: 8px; height: 40px; padding: 0 16px; border-radius: 20px; background: rgba(247, 236, 228, .1); box-shadow: inset 0 0 0 1px rgba(247, 236, 228, .16); font-size: 14px; font-weight: 600; transition: background .15s; }

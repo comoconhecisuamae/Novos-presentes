@@ -6,7 +6,8 @@ import config from '../presente.config.js';
 const $ = (id) => document.getElementById(id);
 const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
 
-// ── dados: o arquivo de configuração, com o link podendo trocar alguns ──────
+// ── dados: o link do presente (criado em criar.html) ou, sem link, o exemplo do config ──
+import { urlDe, nomeValido, ehFoto, ehAudio } from './armazenamento.js';
 const hash = new URLSearchParams(location.hash.replace(/^#/, ''));
 const CODE_RE = /^[bzj][A-Za-z0-9_-]+$/;
 const YT_RE = /(?:youtu\.be\/|youtube(?:-nocookie)?\.com\/(?:watch\?(?:[^#\s]*&)?v=|embed\/|shorts\/|live\/))([\w-]{11})(?![\w-])/i;
@@ -17,21 +18,31 @@ const safeUrl = (u) => {
   if (/^https:\/\//i.test(u)) return u;
   return /^(?:media\/)?[\w .()\-\u00C0-\u024F]+\.(?:jpe?g|png|webp|gif|mp3|m4a|ogg|wav)$/i.test(u) ? (u.startsWith('media/') ? u : `media/${u}`) : '';
 };
+const CATEGORIAS = { irmao: 'Irmão(ã)', amigo: 'Amigo(a)', familia: 'Família', namorado: 'Namorado(a)', amor: 'Amor', outro: 'Outro' };
+const OCASIOES = { aniversario: 'Aniversário', natal: 'Natal', gratidao: 'Gratidão', saudade: 'Saudade', sempre: 'Só porque sim' };
 
-const para = (hash.get('p') ?? config.para ?? '').trim().slice(0, 60);
-const de = (hash.get('d') ?? config.de ?? '').trim().slice(0, 60);
-const flor = [hash.get('g'), config.flor].find((c) => c && CODE_RE.test(c)) || '';
-const youtube = ytId(hash.get('m') || config.youtube);
-const mp3 = safeUrl(config.mp3);
-const fotos = (config.fotos || []).map(safeUrl).filter(Boolean).slice(0, 8);
-const paragrafos = String(config.texto || '').split(/\n{2,}/).map((s) => s.trim()).filter(Boolean);
+const doLink = hash.has('g') || hash.has('t');   // um presente criado no site: nada do exemplo vaza para ele
+const para = (hash.get('p') ?? (doLink ? '' : config.para) ?? '').trim().slice(0, 60);
+const de = (hash.get('d') ?? (doLink ? '' : config.de) ?? '').trim().slice(0, 60);
+const flor = [hash.get('g'), doLink ? '' : config.flor].find((c) => c && CODE_RE.test(c)) || '';
+const youtube = ytId(hash.get('m') || (doLink ? '' : config.youtube));
+const nomeMp3 = (hash.get('a') || '').trim();
+const mp3 = doLink ? (ehAudio(nomeMp3) ? urlDe(nomeMp3) : '') : safeUrl(config.mp3);
+const fotos = (doLink
+  ? (hash.get('f') || '').split(',').map((n) => n.trim()).filter((n) => nomeValido(n) && ehFoto(n)).map(urlDe)
+  : (config.fotos || []).map(safeUrl)).filter(Boolean).slice(0, 8);
+const textoBruto = doLink ? (hash.get('t') || '').slice(0, 700) : String(config.texto || '');
+const paragrafos = textoBruto.split(/\n{2,}/).map((s) => s.trim()).filter(Boolean);
+const SUBS = { mae: 'Mãe', pai: 'Pai', outro: 'Família' };
+const familia = hash.get('c') === 'familia' ? SUBS[hash.get('s')] : '';
+const etiqueta = [OCASIOES[hash.get('o')], familia || CATEGORIAS[hash.get('c')]].filter(Boolean).join(' · ');
 
 // ── textos ───────────────────────────────────────────────────────────────────
 document.title = para ? `Trouxe flores para ${para}` : 'Trouxe flores para você';
 $('cvPara').textContent = para ? `Para ${para}` : 'Para você';
 $('cvTitulo').textContent = config.convite || 'Tem uma surpresa para você';
 $('abrir').textContent = config.botao || 'Abrir';
-$('eyebrow').textContent = de ? `De ${de}` : 'Uma surpresa';
+$('eyebrow').textContent = etiqueta || (de ? `De ${de}` : 'Uma surpresa');
 const tituloEl = $('titulo');
 tituloEl.append(document.createTextNode(para ? 'Para ' : 'Para '), Object.assign(document.createElement('em'), { textContent: para || 'você' }));
 for (const t of paragrafos) $('corpo').append(Object.assign(document.createElement('p'), { textContent: t }));

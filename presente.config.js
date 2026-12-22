@@ -1,6 +1,11 @@
 // Configuração do presente. Edite só este arquivo (ou use os parâmetros no link).
 // O motor das flores 3D (js/flowers/*) e os assets do Halation não são alterados.
 export default {
+  // Armazenamento das fotos e MP3 enviados no criador (Supabase). Veja docs/ARMAZENAMENTO.md.
+  // Sem isto o site funciona, só que sem envio de fotos e MP3 (o YouTube continua valendo).
+  armazenamento: { url: '', anonKey: '', bucket: 'presentes' },
+
+  // Abaixo: o presente de exemplo que abre em presente.html (sem parâmetros no link).
   // Quem recebe e quem envia.
   para: 'Mãe',
   de: 'Rian',

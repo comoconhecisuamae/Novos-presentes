@@ -1,0 +1,118 @@
+<!doctype html>
+<!-- SPDX-License-Identifier: AGPL-3.0-only -->
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <title>Trouxe flores para você</title>
+  <meta name="description" content="Monte uma flor 3D, escreva uma mensagem, junte música e fotos e envie para quem você ama por um link." />
+  <meta name="theme-color" content="#120409" />
+  <meta property="og:title" content="Trouxe flores para você" />
+  <meta property="og:description" content="Monte uma surpresa de flor, música e palavras e envie por um link." />
+  <meta property="og:image" content="assets/flowers-preview.jpg" />
+  <link rel="icon" href="assets/icon.svg" type="image/svg+xml" />
+  <link rel="stylesheet" href="css/criar.css" />
+</head>
+<body>
+  <header class="topo">
+    <div class="topo-in">
+      <p class="marca">Trouxe flores para você</p>
+      <h1>Uma surpresa em forma de <em>flor</em></h1>
+      <p class="sub">Escolha a flor, escreva uma mensagem, junte a música e as fotos. No fim você recebe um link para mandar a quem você ama.</p>
+    </div>
+  </header>
+
+  <main class="corpo">
+    <section class="passo" aria-labelledby="h1">
+      <h2 id="h1"><span class="n">1</span>Para quem é</h2>
+      <div class="campo">
+        <span class="rotulo" id="rotCat">Quem vai receber</span>
+        <div class="chips" id="cats" role="group" aria-labelledby="rotCat"></div>
+      </div>
+      <div class="campo" id="subCampo" hidden>
+        <span class="rotulo" id="rotSub">Quem da família</span>
+        <div class="chips" id="subs" role="group" aria-labelledby="rotSub"></div>
+      </div>
+      <div class="duas">
+        <div class="campo"><label class="rotulo" for="para">Nome de quem recebe</label><input id="para" type="text" maxlength="40" autocomplete="off" placeholder="Maria" /></div>
+        <div class="campo"><label class="rotulo" for="de">Seu nome</label><input id="de" type="text" maxlength="40" autocomplete="off" placeholder="Rian" /></div>
+      </div>
+      <div class="campo"><label class="rotulo" for="occ">Ocasião</label><select id="occ"></select></div>
+    </section>
+
+    <section class="passo" aria-labelledby="h2">
+      <h2 id="h2"><span class="n">2</span>A flor</h2>
+      <p class="dica">Os modelos vêm do Halation Flowers. Quer desenhar a sua? Use o editor e cole o link aqui embaixo.</p>
+      <div class="modelos" id="modelos" role="radiogroup" aria-label="Modelos de flor"></div>
+      <details class="minha" id="minha">
+        <summary>Usar uma flor que eu desenhei</summary>
+        <ol class="como">
+          <li><a href="flowers.html" target="_blank" rel="noopener">Abra o editor de flores</a> e desenhe a sua.</li>
+          <li>Clique em <b>Send</b> e depois em <b>Copy link</b>.</li>
+          <li>Cole o link aqui:</li>
+        </ol>
+        <input id="meuCodigo" type="text" autocomplete="off" spellcheck="false" placeholder="https://…/f/#b…" aria-describedby="meuStatus" />
+        <p class="status" id="meuStatus" aria-live="polite"></p>
+      </details>
+    </section>
+
+    <section class="passo" aria-labelledby="h3">
+      <h2 id="h3"><span class="n">3</span>A mensagem</h2>
+      <div class="campo">
+        <div class="rotulo-linha"><label class="rotulo" for="texto">O que você quer dizer</label><button class="link" id="sugerir" type="button">Sugerir um texto</button></div>
+        <textarea id="texto" maxlength="600" rows="7" placeholder="Escreva do seu jeito. Uma linha em branco separa os parágrafos."></textarea>
+        <p class="contador" id="contador" aria-live="off">0/600</p>
+      </div>
+    </section>
+
+    <section class="passo" aria-labelledby="h4">
+      <h2 id="h4"><span class="n">4</span>A música</h2>
+      <div class="campo">
+        <label class="rotulo" for="yt">Link do YouTube</label>
+        <input id="yt" type="url" inputmode="url" autocomplete="off" spellcheck="false" placeholder="https://www.youtube.com/watch?v=…" aria-describedby="ytStatus" />
+        <p class="status" id="ytStatus" aria-live="polite"></p>
+      </div>
+      <div class="campo" id="blocoMp3">
+        <span class="rotulo">Ou um arquivo MP3</span>
+        <div id="mp3Linha"></div>
+        <label class="botao-arq" id="mp3Botao"><input id="mp3" type="file" accept="audio/*,.mp3,.m4a" />Escolher música</label>
+        <p class="status" id="mp3Status" aria-live="polite"></p>
+      </div>
+    </section>
+
+    <section class="passo" aria-labelledby="h5">
+      <h2 id="h5"><span class="n">5</span>As fotos</h2>
+      <div id="blocoFotos">
+        <div class="fotos" id="fotos"></div>
+        <label class="botao-arq" id="fotoBotao"><input id="fotosIn" type="file" accept="image/*" multiple />Adicionar fotos</label>
+        <p class="status" id="fotoStatus" aria-live="polite"></p>
+      </div>
+    </section>
+
+    <section class="passo final" aria-labelledby="h6">
+      <h2 id="h6"><span class="n">6</span>Enviar</h2>
+      <div class="botoes">
+        <button class="btn primario" id="gerar" type="button">Gerar o link</button>
+        <button class="btn" id="previa" type="button">Pré-visualizar</button>
+      </div>
+      <p class="status" id="erroGerar" aria-live="polite"></p>
+      <div class="resultado" id="resultado" hidden>
+        <label class="rotulo" for="link">Link do seu presente</label>
+        <input id="link" type="text" readonly />
+        <div class="botoes">
+          <button class="btn primario" id="copiar" type="button">Copiar link</button>
+          <a class="btn" id="zap" href="https://wa.me/" target="_blank" rel="noopener">Enviar no WhatsApp</a>
+          <button class="btn" id="compartilhar" type="button" hidden>Compartilhar…</button>
+        </div>
+        <p class="dica">Quem abrir o link vê a flor florescer, a mensagem, as fotos e a música.</p>
+      </div>
+    </section>
+  </main>
+
+  <footer class="rodape">
+    <p>Feito com o <a href="https://github.com/AR13X3/halation" target="_blank" rel="noopener">Halation</a> (AGPL-3.0). As flores são desenhadas no seu navegador.</p>
+  </footer>
+  <div class="aviso" id="aviso" role="status" aria-live="polite"></div>
+  <script type="module" src="js/criar.js"></script>
+</body>
+</html>
